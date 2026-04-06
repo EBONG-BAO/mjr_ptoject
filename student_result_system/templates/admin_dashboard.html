@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block head %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 style="margin-bottom: 1.5rem; color: var(--primary);">&#128200; Admin Dashboard</h2>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">&#127891;</div>
+            <div class="stat-value">{{ total_students }}</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">&#128203;</div>
+            <div class="stat-value">{{ total_results }}</div>
+            <div class="stat-label">Result Entries</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">&#128200;</div>
+            <div class="stat-value">{{ avg_marks }}%</div>
+            <div class="stat-label">Average Marks</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">&#127942;</div>
+            <div class="stat-value">{{ grades|length }}</div>
+            <div class="stat-label">Grade Categories</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card">
+        <div class="card-header">Quick Actions</div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="{{ url_for('add_student') }}" class="btn btn-primary">&#10133; Add Student</a>
+            <a href="{{ url_for('add_result') }}" class="btn btn-success">&#10133; Add Result</a>
+            <a href="{{ url_for('admin_students') }}" class="btn btn-outline">&#128101; View Students</a>
+            <a href="{{ url_for('admin_results') }}" class="btn btn-outline">&#128203; View Results</a>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>&#128202; Grade Distribution</h3>
+            <canvas id="gradeChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>&#128200; Subject-wise Average</h3>
+            <canvas id="subjectChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Students -->
+    <div class="card" style="margin-top: 1.5rem;">
+        <div class="card-header">&#128101; Recently Added Students</div>
+        {% if recent_students %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>Roll No</th><th>Class</th><th>Email</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in recent_students %}
+                    <tr>
+                        <td>{{ s.name }}</td>
+                        <td>{{ s.roll_no }}</td>
+                        <td>{{ s['class'] }}</td>
+                        <td>{{ s.email }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color: var(--gray);">No students added yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Fetch analytics data and render charts
+    fetch('/api/analytics')
+        .then(r => r.json())
+        .then(data => {
+            // Grade Distribution Pie Chart
+            const gradeLabels = data.grade_distribution.map(g => g.grade);
+            const gradeValues = data.grade_distribution.map(g => g.count);
+            const gradeColors = ['#2ec4b6','#4361ee','#4cc9f0','#f77f00','#e63946','#3f37c9','#6c757d'];
+
+            new Chart(document.getElementById('gradeChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: gradeLabels,
+                    datasets: [{
+                        data: gradeValues,
+                        backgroundColor: gradeColors.slice(0, gradeLabels.length),
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // Subject Average Bar Chart
+            const subLabels = data.subject_averages.map(s => s.subject);
+            const subValues = data.subject_averages.map(s => s.avg_marks);
+
+            new Chart(document.getElementById('subjectChart'), {
+                type: 'bar',
+                data: {
+                    labels: subLabels,
+                    datasets: [{
+                        label: 'Average Marks',
+                        data: subValues,
+                        backgroundColor: '#4361ee',
+                        borderRadius: 6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        })
+        .catch(err => console.log('Analytics not available yet'));
+</script>
+{% endblock %}

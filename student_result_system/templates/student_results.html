@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}My Results{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 style="margin-bottom: 1.5rem; color: var(--primary);">&#127891; My Results</h2>
+
+    <!-- Student Info Card -->
+    <div class="card">
+        <div class="card-header">Student Information</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <p><strong>Name:</strong> {{ student.name }}</p>
+            <p><strong>Roll No:</strong> {{ student.roll_no }}</p>
+            <p><strong>Class:</strong> {{ student['class'] }}</p>
+            <p><strong>Email:</strong> {{ student.email }}</p>
+        </div>
+    </div>
+
+    {% if results %}
+    <!-- Summary Cards -->
+    <div class="result-summary">
+        <div class="summary-item">
+            <div class="value">{{ total_subjects }}</div>
+            <div class="label">Subjects</div>
+        </div>
+        <div class="summary-item" style="background: linear-gradient(135deg, #2ec4b6, #1a9e92);">
+            <div class="value">{{ total_marks }}/{{ total_subjects * 100 }}</div>
+            <div class="label">Total Marks</div>
+        </div>
+        <div class="summary-item" style="background: linear-gradient(135deg, #f77f00, #d96e00);">
+            <div class="value">{{ percentage }}%</div>
+            <div class="label">Percentage</div>
+        </div>
+        <div class="summary-item" style="background: linear-gradient(135deg, #e63946, #c5303c);">
+            <div class="value">{{ overall_grade }}</div>
+            <div class="label">Overall Grade</div>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span>&#128203; Subject-wise Results</span>
+            <a href="{{ url_for('student_results_pdf') }}" class="btn btn-success btn-sm">&#128196; Download PDF</a>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Subject</th><th>Marks</th><th>Grade</th></tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ r.subject }}</td>
+                        <td>{{ r.marks }}</td>
+                        <td>
+                            <span class="grade-badge grade-{{ r.grade|replace('+', '-plus') }}">
+                                {{ r.grade }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Performance Chart -->
+    <div class="card">
+        <div class="card-header">&#128202; Performance Chart</div>
+        <canvas id="performanceChart" style="max-height: 300px;"></canvas>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 3rem;">
+        <p style="color: var(--gray); font-size: 1.1rem;">No results available yet. Please check back later.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if results %}
+<script>
+    const subjects = [{% for r in results %}'{{ r.subject }}',{% endfor %}];
+    const marks = [{% for r in results %}{{ r.marks }},{% endfor %}];
+
+    new Chart(document.getElementById('performanceChart'), {
+        type: 'bar',
+        data: {
+            labels: subjects,
+            datasets: [{
+                label: 'Marks',
+                data: marks,
+                backgroundColor: marks.map(m =>
+                    m >= 80 ? '#2ec4b6' :
+                    m >= 60 ? '#4361ee' :
+                    m >= 40 ? '#f77f00' : '#e63946'
+                ),
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, max: 100 }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

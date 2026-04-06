@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <h1>Student Result Management System</h1>
+    <p>A comprehensive platform to manage, view, and analyze student academic results efficiently and securely.</p>
+    <div class="hero-actions">
+        <a href="{{ url_for('login') }}" class="btn btn-white btn-lg">Login</a>
+        <a href="{{ url_for('search_results') }}" class="btn btn-outline-white btn-lg">Search Results</a>
+    </div>
+</section>
+
+<!-- Features -->
+<div class="container">
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">&#128274;</div>
+            <h3>Secure Authentication</h3>
+            <p>Role-based login system for administrators and students with hashed password storage.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#128202;</div>
+            <h3>Result Analytics</h3>
+            <p>Visual charts and graphs showing grade distribution, subject averages, and performance trends.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#128196;</div>
+            <h3>PDF Reports</h3>
+            <p>Generate and download professional result reports in PDF format with a single click.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#128269;</div>
+            <h3>Quick Search</h3>
+            <p>Search student results instantly by roll number without logging in.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#128187;</div>
+            <h3>Admin Dashboard</h3>
+            <p>Full CRUD operations for managing students and results with an intuitive interface.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">&#128241;</div>
+            <h3>Responsive Design</h3>
+            <p>Fully responsive interface that works seamlessly on desktops, tablets, and mobile devices.</p>
+        </div>
+    </div>
+
+    <!-- Quick Info -->
+    <div class="card">
+        <div class="card-header">Quick Access Information</div>
+        <p style="margin-bottom: 0.5rem;"><strong>Admin Login:</strong> Username: <code>admin</code> | Password: <code>admin123</code></p>
+        <p><strong>Student Login:</strong> Use your Roll Number and the password set by the administrator.</p>
+    </div>
+</div>
+{% endblock %}

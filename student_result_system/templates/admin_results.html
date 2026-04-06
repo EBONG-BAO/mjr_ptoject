@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Manage Results{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 style="margin-bottom: 1.5rem; color: var(--primary);">&#128203; Manage Results</h2>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <a href="{{ url_for('add_result') }}" class="btn btn-success">&#10133; Add Result</a>
+        <form method="GET" class="search-input">
+            <input type="text" name="search" class="form-control"
+                   placeholder="Search by student name, roll no, or subject..."
+                   value="{{ search }}">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if search %}
+            <a href="{{ url_for('admin_results') }}" class="btn btn-outline">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Results Table -->
+    <div class="card">
+        {% if results %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student</th>
+                        <th>Roll No</th>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Grade</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ r.name }}</td>
+                        <td>{{ r.roll_no }}</td>
+                        <td>{{ r['class'] }}</td>
+                        <td>{{ r.subject }}</td>
+                        <td>{{ r.marks }}</td>
+                        <td>
+                            <span class="grade-badge grade-{{ r.grade|replace('+', '-plus') }}">
+                                {{ r.grade }}
+                            </span>
+                        </td>
+                        <td class="actions">
+                            <a href="{{ url_for('edit_result', result_id=r.result_id) }}" class="btn btn-warning btn-sm">Edit</a>
+                            <form class="inline" method="POST" action="{{ url_for('delete_result', result_id=r.result_id) }}"
+                                  onsubmit="return confirm('Delete this result entry?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color: var(--gray); text-align: center; padding: 2rem;">
+            {% if search %}No results match "{{ search }}".{% else %}No results added yet. Click "Add Result" to get started.{% endif %}
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

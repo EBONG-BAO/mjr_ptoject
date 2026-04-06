@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="login-card">
+        <h2>&#128274; Login</h2>
+        <p>Access your account</p>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <!-- Role Toggle -->
+            <div class="role-toggle">
+                <input type="radio" id="role-student" name="role" value="student" checked>
+                <label for="role-student">Student</label>
+                <input type="radio" id="role-admin" name="role" value="admin">
+                <label for="role-admin">Admin</label>
+            </div>
+
+            <div class="form-group">
+                <label id="username-label" for="username">Roll Number</label>
+                <input type="text" id="username" name="username" class="form-control"
+                       placeholder="Enter your roll number" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%; justify-content:center;">
+                Login
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Update label text based on role selection
+    const radios = document.querySelectorAll('input[name="role"]');
+    const label = document.getElementById('username-label');
+    const input = document.getElementById('username');
+
+    radios.forEach(radio => {
+        radio.addEventListener('change', () => {
+            if (radio.value === 'admin') {
+                label.textContent = 'Username';
+                input.placeholder = 'Enter admin username';
+            } else {
+                label.textContent = 'Roll Number';
+                input.placeholder = 'Enter your roll number';
+            }
+        });
+    });
+</script>
+{% endblock %}

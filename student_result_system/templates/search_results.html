@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 style="margin-bottom: 1.5rem; color: var(--primary); text-align: center;">&#128269; Search Results by Roll Number</h2>
+
+    <!-- Search Box -->
+    <div class="search-box">
+        <div class="card">
+            <form method="POST" class="search-form">
+                <input type="text" name="roll_no" class="form-control" placeholder="Enter Roll Number (e.g., 23BCA10820)" required
+                       value="{{ request.form.get('roll_no', '') }}">
+                <button type="submit" class="btn btn-primary btn-lg">Search</button>
+            </form>
+        </div>
+    </div>
+
+    {% if student %}
+    <!-- Student Info -->
+    <div class="card" style="margin-top: 1.5rem;">
+        <div class="card-header">Student Information</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <p><strong>Name:</strong> {{ student.name }}</p>
+            <p><strong>Roll No:</strong> {{ student.roll_no }}</p>
+            <p><strong>Class:</strong> {{ student['class'] }}</p>
+            <p><strong>Email:</strong> {{ student.email }}</p>
+        </div>
+    </div>
+
+    {% if results %}
+    <!-- Summary -->
+    <div class="result-summary">
+        <div class="summary-item">
+            <div class="value">{{ summary.total_subjects }}</div>
+            <div class="label">Subjects</div>
+        </div>
+        <div class="summary-item" style="background: linear-gradient(135deg, #2ec4b6, #1a9e92);">
+            <div class="value">{{ summary.total_marks }}/{{ summary.total_subjects * 100 }}</div>
+            <div class="label">Total Marks</div>
+        </div>
+        <div class="summary-item" style="background: linear-gradient(135deg, #f77f00, #d96e00);">
+            <div class="value">{{ summary.percentage }}%</div>
+            <div class="label">Percentage</div>
+        </div>
+        <div class="summary-item" style="background: linear-gradient(135deg, #e63946, #c5303c);">
+            <div class="value">{{ summary.overall_grade }}</div>
+            <div class="label">Overall Grade</div>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="card">
+        <div class="card-header">&#128203; Results</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Subject</th><th>Marks</th><th>Grade</th></tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ r.subject }}</td>
+                        <td>{{ r.marks }}</td>
+                        <td>
+                            <span class="grade-badge grade-{{ r.grade|replace('+', '-plus') }}">
+                                {{ r.grade }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 2rem; margin-top: 1rem;">
+        <p style="color: var(--gray);">Student found but no results are available yet.</p>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
